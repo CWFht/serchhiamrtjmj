@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>롯데하이마트 공식몰 제품 추천 검색기</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: rgba(255,255,255,0.92);
+      --card-solid: #ffffff;
+      --text: #172033;
+      --muted: #687386;
+      --soft: #eef2f8;
+      --line: #e1e7f0;
+      --primary: #2447ff;
+      --primary2: #1628b8;
+      --accent: #fff3b8;
+      --accent-text: #6b4b00;
+      --good: #0f8f68;
+      --danger: #e84b5f;
+      --shadow: 0 18px 50px rgba(21, 34, 68, 0.12);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(36, 71, 255, 0.12), transparent 34%),
+        radial-gradient(circle at 90% 14%, rgba(255, 209, 87, 0.24), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      letter-spacing: -0.035em;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      letter-spacing: inherit;
+    }
+
+    .app {
+      width: min(100%, 820px);
+      margin: 0 auto;
+      padding: 18px 16px 88px;
+    }
+
+    .hero {
+      padding: 22px 4px 12px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid rgba(36,71,255,0.16);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.7);
+      color: var(--primary2);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 16px 0 8px;
+      font-size: clamp(29px, 8vw, 48px);
+      line-height: 1.05;
+      font-weight: 900;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+      font-weight: 550;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.72);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow: hidden;
+    }
+
+    .search-card {
+      padding: 18px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .label {
+      font-size: 14px;
+      color: #2d374b;
+      font-weight: 850;
+    }
+
+    .mini-tip {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .input-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 104px;
+      resize: vertical;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fbfcff;
+      color: var(--text);
+      outline: none;
+      font-size: 18px;
+      line-height: 1.4;
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.86);
+    }
+
+    textarea:focus {
+      border-color: rgba(36,71,255,0.55);
+      box-shadow: 0 0 0 4px rgba(36,71,255,0.1);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 116px;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 18px;
+      min-height: 52px;
+      padding: 0 16px;
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.985); }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), #5f7bff);
+      box-shadow: 0 12px 24px rgba(36,71,255,0.25);
+    }
+
+    .btn-dark {
+      color: #fff;
+      background: #162033;
+    }
+
+    .btn-soft {
+      color: #24304a;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+
+    .btn-line {
+      color: var(--primary2);
+      background: #fff;
+      border: 1px solid rgba(36,71,255,0.16);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #39445a;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .section {
+      margin-top: 16px;
+    }
+
+    .result-head {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .headline-box {
+      background: linear-gradient(135deg, #172033, #26365b);
+      color: #fff;
+      border-radius: 22px;
+      padding: 17px;
+    }
+
+    .headline-box .small {
+      opacity: .72;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .headline-box .big {
+      font-size: 22px;
+      line-height: 1.22;
+      font-weight: 950;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .summary-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+      min-height: 74px;
+    }
+
+    .summary-item .k {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      margin-bottom: 6px;
+    }
+
+    .summary-item .v {
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 950;
+      line-height: 1.22;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 0 18px 18px;
+    }
+
+    .rec-card {
+      background: var(--card-solid);
+      border: 1px solid var(--line);
+      border-radius: 23px;
+      padding: 15px;
+      display: grid;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rec-card::after {
+      content: "";
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      right: -36px;
+      top: -36px;
+      border-radius: 999px;
+      background: rgba(36,71,255,0.08);
+    }
+
+    .rec-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .rec-title {
+      font-size: 18px;
+      font-weight: 950;
+      line-height: 1.25;
+    }
+
+    .score {
+      min-width: 54px;
+      text-align: center;
+      padding: 7px 8px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .reason {
+      color: var(--muted);
+      line-height: 1.48;
+      font-size: 14px;
+      font-weight: 650;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 850;
+      color: #47536a;
+      background: #f4f6fb;
+      border: 1px solid #e9edf5;
+      border-radius: 999px;
+      padding: 6px 9px;
+    }
+
+    .rec-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .notice {
+      margin: 14px 18px 18px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,243,184,0.72);
+      color: #5c4508;
+      border: 1px solid rgba(244,197,66,0.35);
+      font-size: 13px;
+      line-height: 1.46;
+      font-weight: 750;
+    }
+
+    .empty {
+      display: none;
+      margin-top: 16px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .quick-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(244,246,251,0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(225,231,240,0.88);
+      z-index: 20;
+    }
+
+    .quick-inner {
+      width: min(100%, 820px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .history {
+      margin-top: 16px;
+      padding: 16px;
+    }
+
+    .history-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-weight: 950;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-empty {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .small-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 850;
+      cursor: pointer;
+      padding: 5px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: #172033;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 850;
+      box-shadow: 0 14px 32px rgba(23,32,51,0.25);
+      transition: .18s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 720px) {
+      .app { padding-top: 30px; }
+      .search-card { padding: 22px; }
+      .result-head { grid-template-columns: 1.1fr .9fr; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .rec-card:first-child { grid-column: span 2; }
+      .rec-card:first-child .rec-actions { grid-template-columns: 1fr 220px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .quick-bar, .chips, .btn, .history { display: none !important; }
+      .app { width: 100%; padding: 0; }
+      .panel { box-shadow: none; border: 1px solid #ddd; }
+      .rec-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="eyebrow">🛒 롯데하이마트 공식몰 · 상담용 빠른검색</div>
+      <h1>대충 말해도<br />제품 검색어로 바꿔드려요</h1>
+      <p>예: “가정용 냉장고”, “부모님 TV”, “원룸 에어컨”처럼 입력하면 적당한 검색어로 바꿔 롯데하이마트 공식 쇼핑몰 검색결과를 열어줍니다.</p>
+    </section>
+
+    <section class="panel search-card">
+      <div class="label-row">
+        <div class="label">고객이 말한 제품 조건</div>
+        <div class="mini-tip">낮은 수준의 검색어 OK</div>
+      </div>
+      <div class="input-wrap">
+        <textarea id="queryInput" placeholder="예) 가정용 냉장고\n예) 부모님 TV\n예) 신혼가전 세탁기 건조기\n예) 원룸 에어컨"></textarea>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-primary" id="analyzeBtn">추천 검색어 만들기</button>
+        <button class="btn btn-soft" id="clearBtn">초기화</button>
+      </div>
+      <div class="chips" id="exampleChips"></div>
+    </section>
+
+    <section class="panel section" id="resultPanel" style="display:none;">
+      <div class="result-head">
+        <div class="headline-box">
+          <div class="small">검색어 해석 결과</div>
+          <div class="big" id="headlineText">제품군을 분석하고 있어요</div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="k">제품군</div>
+            <div class="v" id="categoryText">-</div>
+          </div>
+          <div class="summary-item">
+            <div class="k">상담 방향</div>
+            <div class="v" id="intentText">-</div>
+          </div>
+          <div class="summary-item">
+            <div class="k">추천 수</div>
+            <div class="v" id="countText">-</div>
+          </div>
+        </div>
+      </div>
+      <div class="cards" id="recommendCards"></div>
+      <div class="notice">현재 버전은 하이마트 상품 데이터를 직접 수집하지 않고, 입력 문장을 상담용 검색어로 변환해 롯데하이마트 공식 쇼핑몰 검색결과를 새 탭으로 엽니다. 공식몰은 미리보기 화면 안에서 열면 보안 정책상 차단될 수 있어요. 실제 가격·재고·행사는 공식몰 검색결과에서 최종 확인하세요.</div>
+    </section>
+
+    <section class="panel history" id="historyPanel">
+      <div class="history-title">
+        <span>최근 테스트 검색어</span>
+        <button class="small-btn" id="clearHistoryBtn">비우기</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <div class="empty" id="emptyBox">검색어를 입력하면 추천 검색 버튼이 생성됩니다.</div>
+  </main>
+
+  <nav class="quick-bar">
+    <div class="quick-inner">
+      <button class="btn btn-dark" id="directSearchBtn">공식몰 새 탭</button>
+      <button class="btn btn-line" id="topSearchBtn">1순위 새 탭</button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast">복사했어요</div>
+
+  <script>
+    const HIMART_BASE = "https://www.e-himart.co.kr/app/search/nativeTotalSearch?query=";
+
+    const examples = [
+      "가정용 냉장고",
+      "부모님 TV",
+      "원룸 에어컨",
+      "신혼가전 세탁기 건조기",
+      "아이 있는 집 공기청정기",
+      "저렴한 노트북",
+      "어르신 휴대폰",
+      "매장용 청소기",
+      "혼수 냉장고",
+      "작은방 제습기"
+    ];
+
+    const categoryRules = [
+      {
+        id: "fridge",
+        name: "냉장고",
+        words: ["냉장고", "냉장", "가정용 냉장", "양문", "4도어", "비스포크", "오브제", "냉동고", "원룸 냉장", "혼수 냉장"],
+        defaults: [
+          { term: "4도어 냉장고", title: "4도어 냉장고", reason: "가정용·가족용 냉장고에서 가장 무난하게 비교하기 좋은 검색어입니다.", tags: ["가정용", "3~4인", "대표검색"], score: 96 },
+          { term: "800L 냉장고", title: "800L급 냉장고", reason: "용량 기준으로 넓게 검색할 수 있어 브랜드와 모델을 같이 비교하기 좋습니다.", tags: ["대용량", "가족용"], score: 92 },
+          { term: "양문형 냉장고", title: "양문형 냉장고", reason: "가격대와 실용성을 함께 보는 고객에게 제안하기 좋은 방향입니다.", tags: ["실속형", "가성비"], score: 88 },
+          { term: "삼성 비스포크 냉장고", title: "삼성 비스포크 냉장고", reason: "디자인과 브랜드 선호가 있는 고객에게 연결하기 좋습니다.", tags: ["삼성", "디자인"], score: 84 },
+          { term: "LG 오브제 냉장고", title: "LG 오브제 냉장고", reason: "인테리어형 가전을 찾는 고객에게 연결하기 좋습니다.", tags: ["LG", "프리미엄"], score: 84 }
+        ],
+        special: [
+          { match: ["원룸", "자취", "1인", "소형"], items: [
+            { term: "소형 냉장고", title: "소형 냉장고", reason: "원룸·자취방처럼 공간이 작은 환경에 적합한 검색어입니다.", tags: ["원룸", "자취", "공간절약"], score: 98 },
+            { term: "일반형 냉장고", title: "일반형 냉장고", reason: "가격 부담을 낮추면서 기본 냉장·냉동 기능을 비교하기 좋습니다.", tags: ["실속형", "기본형"], score: 93 },
+            { term: "300L 냉장고", title: "300L급 냉장고", reason: "너무 작지 않으면서 1~2인 가구가 쓰기 좋은 용량대입니다.", tags: ["1~2인", "적정용량"], score: 88 }
+          ]},
+          { match: ["김치", "김장"], items: [
+            { term: "김치냉장고", title: "김치냉장고", reason: "김치 보관 목적이면 일반 냉장고보다 김치냉장고로 바로 비교하는 것이 좋습니다.", tags: ["김치보관", "계절가전"], score: 98 },
+            { term: "스탠드 김치냉장고", title: "스탠드 김치냉장고", reason: "사용 편의성과 수납성을 함께 고려하기 좋은 검색어입니다.", tags: ["스탠드형", "수납"], score: 92 }
+          ]}
+        ]
+      },
+      {
+        id: "tv",
+        name: "TV",
+        words: ["tv", "티비", "텔레비전", "테레비", "거실", "부모님 tv", "qled", "oled", "uhd"],
+        defaults: [
+          { term: "65인치 TV", title: "65인치 TV", reason: "거실용으로 가장 먼저 비교하기 좋은 대중적인 크기입니다.", tags: ["거실용", "대표크기"], score: 96 },
+          { term: "75인치 TV", title: "75인치 TV", reason: "큰 화면을 선호하거나 시청 거리가 있는 거실에 제안하기 좋습니다.", tags: ["대화면", "거실"], score: 91 },
+          { term: "UHD TV", title: "UHD TV", reason: "가격 부담을 낮추고 기본 화질 중심으로 비교하기 좋은 검색어입니다.", tags: ["기본형", "가성비"], score: 87 },
+          { term: "QLED TV", title: "QLED TV", reason: "밝은 화면과 선명함을 중요하게 보는 고객에게 적합합니다.", tags: ["선명함", "삼성계열"], score: 84 },
+          { term: "OLED TV", title: "OLED TV", reason: "화질과 몰입감을 중시하는 프리미엄 고객에게 연결하기 좋습니다.", tags: ["프리미엄", "화질"], score: 82 }
+        ],
+        special: [
+          { match: ["부모", "어머니", "아버지", "어르신", "큰글씨"], items: [
+            { term: "65인치 TV", title: "부모님용 65인치 TV", reason: "너무 과하지 않으면서 자막과 화면을 편하게 보기 좋은 기준입니다.", tags: ["부모님", "시인성"], score: 98 },
+            { term: "75인치 TV", title: "부모님용 75인치 TV", reason: "시청 거리가 긴 거실이라면 더 큰 화면이 만족도를 높일 수 있습니다.", tags: ["대화면", "거실"], score: 92 },
+            { term: "UHD TV", title: "조작 부담 적은 UHD TV", reason: "프리미엄 기능보다 기본 시청과 가격 균형을 볼 때 적합합니다.", tags: ["실속형", "쉬운선택"], score: 88 }
+          ]}
+        ]
+      },
+      {
+        id: "aircon",
+        name: "에어컨",
+        words: ["에어컨", "냉방", "원룸 에어컨", "벽걸이", "스탠드 에어컨", "창문형", "시스템에어컨"],
+        defaults: [
+          { term: "벽걸이 에어컨", title: "벽걸이 에어컨", reason: "방·원룸·작은 공간 냉방을 찾는 고객에게 가장 먼저 제안하기 좋습니다.", tags: ["방", "원룸", "실속"], score: 95 },
+          { term: "스탠드 에어컨", title: "스탠드 에어컨", reason: "거실 중심 냉방에는 스탠드형 검색이 적합합니다.", tags: ["거실", "가정용"], score: 92 },
+          { term: "2in1 에어컨", title: "2in1 에어컨", reason: "거실과 방을 함께 냉방하려는 가정에 적합한 검색어입니다.", tags: ["거실+방", "패키지"], score: 90 },
+          { term: "인버터 에어컨", title: "인버터 에어컨", reason: "전기요금과 효율을 신경 쓰는 고객에게 같이 비교하기 좋습니다.", tags: ["효율", "전기요금"], score: 85 },
+          { term: "창문형 에어컨", title: "창문형 에어컨", reason: "실외기 설치가 부담되거나 임대 주거 환경일 때 검토하기 좋습니다.", tags: ["설치부담", "자취"], score: 82 }
+        ],
+        special: [
+          { match: ["원룸", "자취", "작은방", "방", "임대"], items: [
+            { term: "벽걸이 에어컨", title: "원룸 벽걸이 에어컨", reason: "원룸·작은방 상담에서 가장 현실적인 기본 선택지입니다.", tags: ["원룸", "방냉방"], score: 98 },
+            { term: "창문형 에어컨", title: "창문형 에어컨", reason: "실외기 설치가 어려운 환경에서 대안으로 제안하기 좋습니다.", tags: ["설치대안", "임대"], score: 91 },
+            { term: "6평 에어컨", title: "6평 에어컨", reason: "평형 기준으로 바로 비교할 수 있어 상담 속도가 빠릅니다.", tags: ["평형검색", "소형"], score: 88 }
+          ]}
+        ]
+      },
+      {
+        id: "washer",
+        name: "세탁기·건조기",
+        words: ["세탁기", "건조기", "워시타워", "세탁건조", "빨래", "신혼 세탁", "혼수 세탁"],
+        defaults: [
+          { term: "드럼세탁기", title: "드럼세탁기", reason: "가정용 세탁기 상담에서 가장 보편적으로 비교하기 좋은 검색어입니다.", tags: ["가정용", "대표검색"], score: 95 },
+          { term: "세탁기 건조기 세트", title: "세탁기 건조기 세트", reason: "신혼·입주·교체 고객에게 세트 혜택을 설명하기 좋습니다.", tags: ["세트", "입주"], score: 93 },
+          { term: "워시타워", title: "워시타워", reason: "공간 효율과 디자인을 함께 보는 고객에게 적합합니다.", tags: ["공간절약", "LG"], score: 89 },
+          { term: "세탁건조기", title: "세탁건조기", reason: "한 대로 세탁과 건조를 해결하려는 고객에게 제안하기 좋습니다.", tags: ["일체형", "편의성"], score: 84 },
+          { term: "통돌이 세탁기", title: "통돌이 세탁기", reason: "가격과 단순 사용성을 중시하는 고객에게 적합합니다.", tags: ["실속형", "간편"], score: 80 }
+        ],
+        special: [
+          { match: ["신혼", "혼수", "입주"], items: [
+            { term: "세탁기 건조기 세트", title: "신혼 세탁기·건조기 세트", reason: "혼수 상담에서는 단품보다 세트 구성이 구매 설득에 유리합니다.", tags: ["신혼", "혼수", "패키지"], score: 98 },
+            { term: "워시타워", title: "워시타워", reason: "공간과 디자인을 함께 잡고 싶은 신혼가구에 잘 맞습니다.", tags: ["공간효율", "디자인"], score: 94 },
+            { term: "비스포크 그랑데", title: "삼성 비스포크 그랑데", reason: "삼성 선호 고객에게 바로 연결하기 좋은 검색어입니다.", tags: ["삼성", "세트"], score: 89 }
+          ]}
+        ]
+      },
+      {
+        id: "aircare",
+        name: "공기청정기·제습기",
+        words: ["공기청정기", "공청기", "제습기", "습기", "아이 있는 집", "아기", "비염", "곰팡이"],
+        defaults: [
+          { term: "공기청정기", title: "공기청정기", reason: "실내 공기 관리 목적이면 가장 먼저 열어볼 기본 검색어입니다.", tags: ["실내공기", "기본"], score: 94 },
+          { term: "대형 공기청정기", title: "대형 공기청정기", reason: "거실이나 넓은 공간을 기준으로 비교하기 좋습니다.", tags: ["거실", "넓은공간"], score: 90 },
+          { term: "제습기", title: "제습기", reason: "습기·곰팡이·빨래 건조 고민이면 제습기 검색이 더 적합할 수 있습니다.", tags: ["습기", "장마"], score: 86 },
+          { term: "삼성 공기청정기", title: "삼성 공기청정기", reason: "삼성 브랜드 선호 고객에게 빠르게 연결할 수 있습니다.", tags: ["삼성"], score: 82 },
+          { term: "LG 공기청정기", title: "LG 공기청정기", reason: "LG 브랜드 선호 고객에게 빠르게 연결할 수 있습니다.", tags: ["LG"], score: 82 }
+        ],
+        special: [
+          { match: ["아이", "아기", "비염", "반려", "강아지", "고양이"], items: [
+            { term: "대형 공기청정기", title: "아이 있는 집 공기청정기", reason: "아이·반려동물·비염 이슈는 넓은 면적 대응 모델로 비교하는 것이 좋습니다.", tags: ["아이", "비염", "반려동물"], score: 98 },
+            { term: "펫 공기청정기", title: "펫 공기청정기", reason: "반려동물 털과 냄새를 함께 고려하는 고객에게 적합합니다.", tags: ["펫", "냄새"], score: 90 },
+            { term: "가습 공기청정기", title: "가습 공기청정기", reason: "건조함까지 함께 고민하는 고객에게 추가 제안하기 좋습니다.", tags: ["건조", "복합기능"], score: 84 }
+          ]}
+        ]
+      },
+      {
+        id: "laptop",
+        name: "노트북·PC",
+        words: ["노트북", "랩탑", "컴퓨터", "pc", "게이밍", "학생 노트북", "저렴한 노트북", "사무용"],
+        defaults: [
+          { term: "사무용 노트북", title: "사무용 노트북", reason: "문서·인터넷·업무용으로 가장 무난한 검색어입니다.", tags: ["업무", "문서"], score: 94 },
+          { term: "학생 노트북", title: "학생 노트북", reason: "가격과 휴대성을 함께 고려하는 고객에게 적합합니다.", tags: ["학생", "휴대성"], score: 91 },
+          { term: "LG 그램", title: "LG 그램", reason: "가벼운 노트북을 원하는 고객에게 대표적으로 제안하기 좋습니다.", tags: ["가벼움", "LG"], score: 86 },
+          { term: "갤럭시북", title: "갤럭시북", reason: "삼성 생태계와 연동성을 보는 고객에게 적합합니다.", tags: ["삼성", "연동"], score: 86 },
+          { term: "게이밍 노트북", title: "게이밍 노트북", reason: "게임·영상편집·고성능 작업 목적이면 성능 기준 검색이 필요합니다.", tags: ["고성능", "게임"], score: 82 }
+        ],
+        special: [
+          { match: ["저렴", "싼", "가성비", "가격"], items: [
+            { term: "가성비 노트북", title: "가성비 노트북", reason: "가격 우선 고객에게 바로 제안하기 좋은 검색어입니다.", tags: ["가성비", "가격"], score: 98 },
+            { term: "사무용 노트북", title: "사무용 노트북", reason: "불필요한 고성능보다 기본 성능 중심으로 비교하기 좋습니다.", tags: ["문서", "업무"], score: 92 },
+            { term: "학생 노트북", title: "학생 노트북", reason: "예산과 휴대성 균형을 맞추기 좋은 검색어입니다.", tags: ["학생", "휴대"], score: 88 }
+          ]}
+        ]
+      },
+      {
+        id: "phone",
+        name: "휴대폰",
+        words: ["휴대폰", "핸드폰", "스마트폰", "폰", "갤럭시", "아이폰", "어르신 휴대폰", "효도폰"],
+        defaults: [
+          { term: "갤럭시 A 시리즈", title: "갤럭시 A 시리즈", reason: "가격 부담을 낮추면서 화면과 배터리를 고려하기 좋은 검색어입니다.", tags: ["실속형", "삼성"], score: 94 },
+          { term: "갤럭시 S 시리즈", title: "갤럭시 S 시리즈", reason: "성능과 카메라를 중요하게 보는 고객에게 적합합니다.", tags: ["고성능", "카메라"], score: 88 },
+          { term: "아이폰", title: "아이폰", reason: "아이폰 선호 고객은 모델별 가격과 용량 비교가 중요합니다.", tags: ["Apple", "선호브랜드"], score: 86 },
+          { term: "자급제폰", title: "자급제폰", reason: "요금제와 단말 구매를 분리해서 생각하는 고객에게 적합합니다.", tags: ["자급제", "비교"], score: 84 },
+          { term: "폴더폰", title: "폴더폰", reason: "통화 중심·간편 사용 목적이면 대안으로 볼 수 있습니다.", tags: ["간편", "통화"], score: 78 }
+        ],
+        special: [
+          { match: ["어르신", "부모", "효도", "아버지", "어머니"], items: [
+            { term: "갤럭시 A 시리즈", title: "어르신용 갤럭시 A 시리즈", reason: "화면 크기·배터리·가격 균형이 좋아 부모님용으로 먼저 비교하기 좋습니다.", tags: ["어르신", "실속"], score: 98 },
+            { term: "삼성 보급형 휴대폰", title: "삼성 보급형 휴대폰", reason: "기본 사용 중심이면 부담 없는 가격대부터 살펴볼 수 있습니다.", tags: ["보급형", "간편"], score: 92 },
+            { term: "폴더폰", title: "간편 폴더폰", reason: "스마트폰 사용이 부담되는 고객에게는 별도 대안으로 검토할 수 있습니다.", tags: ["통화중심", "간단"], score: 82 }
+          ]}
+        ]
+      },
+      {
+        id: "cleaner",
+        name: "청소기",
+        words: ["청소기", "무선청소기", "로봇청소기", "매장용 청소기", "흡입", "물걸레"],
+        defaults: [
+          { term: "무선청소기", title: "무선청소기", reason: "일반 가정용 청소기 상담에서 가장 먼저 비교하기 좋은 검색어입니다.", tags: ["가정용", "무선"], score: 94 },
+          { term: "로봇청소기", title: "로봇청소기", reason: "청소 시간을 줄이고 싶은 고객에게 적합합니다.", tags: ["자동청소", "편의"], score: 90 },
+          { term: "물걸레 청소기", title: "물걸레 청소기", reason: "바닥 닦기까지 고려하는 고객에게 제안하기 좋습니다.", tags: ["물걸레", "바닥"], score: 86 },
+          { term: "다이슨 청소기", title: "다이슨 청소기", reason: "흡입력과 브랜드 선호가 있는 고객에게 적합합니다.", tags: ["프리미엄", "다이슨"], score: 84 },
+          { term: "삼성 무선청소기", title: "삼성 무선청소기", reason: "삼성 브랜드와 AS 접근성을 중시하는 고객에게 적합합니다.", tags: ["삼성", "무선"], score: 82 }
+        ],
+        special: [
+          { match: ["매장", "업소", "사무실", "넓은", "상가"], items: [
+            { term: "업소용 청소기", title: "업소용 청소기", reason: "매장·사무실은 가정용보다 사용량과 흡입력을 기준으로 검색하는 것이 좋습니다.", tags: ["매장", "업소"], score: 98 },
+            { term: "무선청소기", title: "무선청소기", reason: "짧고 잦은 청소가 필요한 매장에서는 무선형도 비교 가치가 있습니다.", tags: ["간편", "무선"], score: 90 },
+            { term: "로봇청소기", title: "로봇청소기", reason: "운영 시간 외 자동 청소 니즈가 있다면 함께 검토할 수 있습니다.", tags: ["자동", "편의"], score: 84 }
+          ]}
+        ]
+      }
+    ];
+
+    const genericIntentWords = [
+      { word: ["가정", "집", "가족"], label: "가정용" },
+      { word: ["부모", "어르신", "효도"], label: "부모님용" },
+      { word: ["원룸", "자취", "1인"], label: "소형공간" },
+      { word: ["신혼", "혼수", "입주"], label: "신혼·입주" },
+      { word: ["저렴", "가성비", "싼", "가격"], label: "가격중심" },
+      { word: ["프리미엄", "좋은", "고급"], label: "프리미엄" },
+      { word: ["아이", "아기", "반려", "비염"], label: "생활환경" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const queryInput = $("queryInput");
+    const resultPanel = $("resultPanel");
+    const recommendCards = $("recommendCards");
+    const headlineText = $("headlineText");
+    const categoryText = $("categoryText");
+    const intentText = $("intentText");
+    const countText = $("countText");
+    const historyList = $("historyList");
+    const toast = $("toast");
+
+    let currentRecommendations = [];
+
+    function normalize(text) {
+      return (text || "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+    function himartUrl(term) {
+      return HIMART_BASE + encodeURIComponent(term);
+    }
+
+    function openHimart(term) {
+      const url = himartUrl(term);
+      const opened = window.open(url, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        copyText(url);
+        showToast("새 탭이 막혀 링크를 복사했어요");
+      }
+    }
+
+    function hasAny(text, words) {
+      return words.some(w => text.includes(w.toLowerCase()));
+    }
+
+    function detectCategory(text) {
+      let best = null;
+      let bestScore = -1;
+      for (const rule of categoryRules) {
+        const score = rule.words.reduce((sum, w) => text.includes(w.toLowerCase()) ? sum + Math.max(1, w.length / 2) : sum, 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = rule;
+        }
+      }
+      if (bestScore <= 0) return null;
+      return best;
+    }
+
+    function detectIntent(text) {
+      const labels = [];
+      for (const item of genericIntentWords) {
+        if (item.word.some(w => text.includes(w))) labels.push(item.label);
+      }
+      return labels.length ? labels.join(" · ") : "일반 검색";
+    }
+
+    function uniqueItems(items) {
+      const seen = new Set();
+      return items.filter(item => {
+        if (seen.has(item.term)) return false;
+        seen.add(item.term);
+        return true;
+      });
+    }
+
+    function analyzeQuery(raw) {
+      const text = normalize(raw);
+      if (!text) return null;
+
+      const category = detectCategory(text);
+      const intent = detectIntent(text);
+
+      if (!category) {
+        return {
+          category: "직접 검색",
+          intent,
+          headline: "제품군 판단이 애매해서 입력어 중심으로 검색합니다.",
+          recommendations: [
+            { term: raw.trim(), title: `입력어 그대로 검색`, reason: "제품군 판단이 어려운 표현이라 롯데하이마트 공식몰에서 입력어 그대로 먼저 확인합니다.", tags: ["직접검색", "확인필요"], score: 70 },
+            { term: raw.trim() + " 추천", title: `추천 키워드 추가 검색`, reason: "롯데하이마트 공식몰 검색 내 관련 상품 노출을 넓히기 위해 추천 표현을 더합니다.", tags: ["확장검색"], score: 62 }
+          ]
+        };
+      }
+
+      let recs = [];
+      if (category.special) {
+        for (const sp of category.special) {
+          if (hasAny(text, sp.match)) recs = recs.concat(sp.items);
+        }
+      }
+
+      recs = uniqueItems([...recs, ...category.defaults]).slice(0, 6);
+
+      if (raw.trim() && !recs.some(r => normalize(r.term) === text)) {
+        recs.push({ term: raw.trim(), title: "입력어 그대로도 확인", reason: "고객이 말한 원문 검색어로도 실제 검색결과를 한 번 확인해볼 수 있습니다.", tags: ["원문검색"], score: 65 });
+      }
+
+      return {
+        category: category.name,
+        intent,
+        headline: `${category.name} 쪽으로 판단했어요. ${intent} 기준으로 검색어를 추천합니다.`,
+        recommendations: recs
+      };
+    }
+
+    function renderResult(result) {
+      if (!result) return;
+      currentRecommendations = result.recommendations;
+      resultPanel.style.display = "block";
+      headlineText.textContent = result.headline;
+      categoryText.textContent = result.category;
+      intentText.textContent = result.intent;
+      countText.textContent = `${result.recommendations.length}개`;
+
+      recommendCards.innerHTML = result.recommendations.map((item, idx) => `
+        <article class="rec-card">
+          <div class="rec-top">
+            <div>
+              <div class="rec-title">${idx + 1}. ${escapeHtml(item.title)}</div>
+            </div>
+            <div class="score">적합도<br>${item.score}</div>
+          </div>
+          <div class="reason">${escapeHtml(item.reason)}</div>
+          <div class="tag-row">${item.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+          <div class="rec-actions">
+            <a class="btn btn-primary" href="${himartUrl(item.term)}" target="_blank" rel="noopener noreferrer">공식몰 새 탭 열기</a>
+            <button class="btn btn-soft" onclick="copyText('${escapeAttr(item.term)}')">검색어 복사</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("검색어를 복사했어요");
+      } catch (e) {
+        showToast("복사 권한이 없어 직접 선택해주세요");
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1400);
+    }
+
+    function saveHistory(text) {
+      const value = text.trim();
+      if (!value) return;
+      const list = getHistory().filter(v => v !== value);
+      list.unshift(value);
+      localStorage.setItem("himartSearchHistory", JSON.stringify(list.slice(0, 12)));
+      renderHistory();
+    }
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem("himartSearchHistory") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      if (!list.length) {
+        historyList.innerHTML = `<div class="history-empty">아직 최근 검색어가 없습니다.</div>`;
+        return;
+      }
+      historyList.innerHTML = list.map(v => `<button class="chip" onclick="useExample('${escapeAttr(v)}')">${escapeHtml(v)}</button>`).join("");
+    }
+
+    function runAnalyze() {
+      const raw = queryInput.value;
+      const result = analyzeQuery(raw);
+      if (!result) {
+        showToast("검색어를 입력해주세요");
+        queryInput.focus();
+        return;
+      }
+      renderResult(result);
+      saveHistory(raw);
+      setTimeout(() => resultPanel.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+
+    function useExample(text) {
+      queryInput.value = text;
+      runAnalyze();
+    }
+
+    function renderExamples() {
+      $("exampleChips").innerHTML = examples.map(v => `<button class="chip" onclick="useExample('${escapeAttr(v)}')">${escapeHtml(v)}</button>`).join("");
+    }
+
+    $("analyzeBtn").addEventListener("click", runAnalyze);
+    $("clearBtn").addEventListener("click", () => {
+      queryInput.value = "";
+      recommendCards.innerHTML = "";
+      resultPanel.style.display = "none";
+      currentRecommendations = [];
+      queryInput.focus();
+    });
+
+    $("directSearchBtn").addEventListener("click", () => {
+      const value = queryInput.value.trim();
+      if (!value) return showToast("검색어를 입력해주세요");
+      saveHistory(value);
+      openHimart(value);
+    });
+
+    $("topSearchBtn").addEventListener("click", () => {
+      if (!currentRecommendations.length) {
+        const result = analyzeQuery(queryInput.value);
+        if (!result) return showToast("검색어를 입력해주세요");
+        renderResult(result);
+        saveHistory(queryInput.value);
+      }
+      openHimart(currentRecommendations[0].term);
+    });
+
+    $("clearHistoryBtn").addEventListener("click", () => {
+      localStorage.removeItem("himartSearchHistory");
+      renderHistory();
+      showToast("최근 검색어를 비웠어요");
+    });
+
+    queryInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runAnalyze();
+    });
+
+    renderExamples();
+    renderHistory();
+  </script>
+</body>
+</html>
